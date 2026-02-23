@@ -22,9 +22,12 @@ router.post('/', async (req, res) => {
   }
 
   try {
+    // Render-server launches its own internal Vite server, so the video src
+    // must be an absolute URL pointing back to our Express server.
+    const serverBase = `http://localhost:${process.env.PORT ?? 3001}`;
     const result = await promptToTimeline(
       prompt,
-      { ...video.metadata, src: video.src },
+      { ...video.metadata, src: `${serverBase}${video.src}` },
       history
     );
     res.json(result);

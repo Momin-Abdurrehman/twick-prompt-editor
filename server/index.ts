@@ -15,8 +15,14 @@ mkdirSync('./outputs', { recursive: true });
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-// Middleware
-app.use(cors({ origin: ['http://localhost:5173', 'http://localhost:4173'] }));
+// Middleware — allow all localhost origins (Vite dev server uses 5173,
+// @twick/renderer's internal Vite server uses 9000+, preview uses 4173)
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || /^https?:\/\/localhost(:\d+)?$/.test(origin)) cb(null, true);
+    else cb(new Error('CORS: not allowed'));
+  },
+}));
 app.use(express.json({ limit: '50mb' }));
 
 // Static file serving
